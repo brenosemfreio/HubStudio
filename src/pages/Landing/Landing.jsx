@@ -1,0 +1,452 @@
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import {
+  LuArrowRight, LuCheck, LuStar, LuChevronRight,
+  LuZap, LuMessageCircle, LuRotateCcw, LuShieldCheck, LuCreditCard,
+} from 'react-icons/lu'
+
+import Navbar from '../../components/Navbar/Navbar'
+import Footer from '../../components/Footer/Footer'
+import Button from '../../components/Button/Button'
+
+import Marquee from './components/Marquee'
+import Counter from './components/Counter'
+import FaqItem from './components/FaqItem'
+import HeroMockup from './components/HeroMockup'
+import {
+  FeatureCalendarPreview, FeatureChartPreview,
+  FeatureHashtagsPreview, FeaturePlatformsPreview,
+} from './components/FeaturePreviews'
+
+import { PLATFORMS, FEATURES, STEPS, PLANS, FAQS, fadeUp } from './data'
+import './Landing.css'
+
+const PREVIEWS = {
+  calendar:  FeatureCalendarPreview,
+  chart:     FeatureChartPreview,
+  hashtags:  FeatureHashtagsPreview,
+  platforms: FeaturePlatformsPreview,
+}
+
+const HERO_AVATARS = ['#7C5FE8', '#E84FA5', '#4F35E8', '#B44FE8']
+
+const STEPS_PERKS = ['Grátis para começar', 'Sem cartão de crédito', 'Cancele quando quiser']
+
+export default function Landing() {
+  const navigate = useNavigate()
+  const [annual, setAnnual] = useState(false)
+
+  return (
+    <div className="landing l-landing">
+      <Navbar />
+
+      {/* ── Hero ─────────────────────────────────────── */}
+      <section className="l-hero">
+        <div className="l-hero__blobs">
+          <div className="l-blob l-blob--1" />
+          <div className="l-blob l-blob--2" />
+          <div className="l-blob l-blob--3" />
+        </div>
+
+        <div className="container l-hero__inner">
+          <motion.div
+            className="l-hero__content"
+            initial="hidden"
+            animate="visible"
+            variants={{ visible: { transition: { staggerChildren: 0.09 } } }}
+          >
+            <motion.h1 variants={fadeUp} className="l-hero__title">
+              Suas redes sociais<br />
+              <span className="l-hero__highlight">simplificadas.</span>
+            </motion.h1>
+
+            <motion.p variants={fadeUp} className="l-hero__sub">
+              Agende posts, analise métricas e receba insights de IA —
+              tudo em uma plataforma feita para quem leva o conteúdo a sério.
+            </motion.p>
+
+            <motion.div variants={fadeUp} className="l-hero__ctas">
+              <Button
+                variant="primary"
+                size="lg"
+                iconRight={<LuArrowRight />}
+                onClick={() => navigate('/cadastro')}
+              >
+                Começar grátis
+              </Button>
+              <Link to="/entrar" className="l-hero__link">
+                Já tenho conta <LuChevronRight />
+              </Link>
+            </motion.div>
+
+            <motion.div variants={fadeUp} className="l-hero__proof">
+              <div className="l-avatars">
+                {HERO_AVATARS.map((c, i) => (
+                  <span key={i} className="l-avatar" style={{ background: c, marginLeft: i ? -10 : 0 }} />
+                ))}
+              </div>
+              <span>+1.200 criadores já usam o HubStudio</span>
+            </motion.div>
+          </motion.div>
+
+          <HeroMockup />
+        </div>
+      </section>
+
+      {/* ── Features ─────────────────────────────────── */}
+      <section className="l-features" id="funcionalidades">
+        <div className="container">
+          <motion.div
+            className="l-section-head"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
+          >
+            <motion.span variants={fadeUp} className="l-badge l-badge--primary">Funcionalidades</motion.span>
+            <motion.h2 variants={fadeUp}>
+              Tudo que você precisa,<br /><span className="l-gradient-text">em um só lugar</span>
+            </motion.h2>
+            <motion.p variants={fadeUp}>
+              Do planejamento à análise, o HubStudio centraliza toda a sua gestão de redes sociais.
+            </motion.p>
+          </motion.div>
+
+          <div className="l-bento">
+            {FEATURES.map((f, i) => {
+              const Icon = f.icon
+              const Preview = PREVIEWS[f.preview]
+              return (
+                <motion.div
+                  key={f.title}
+                  className={`l-bento__card l-bento__card--${f.slot}`}
+                  style={{ '--accent': f.color }}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1, duration: 0.55 }}
+                  whileHover={{ y: -5 }}
+                >
+                  <div className="l-bento__head">
+                    <div className="l-bento__icon"><Icon /></div>
+                    <h3>{f.title}</h3>
+                    <p>{f.desc}</p>
+                  </div>
+                  {Preview && <Preview />}
+                  <div className="l-bento__glow" />
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Stats ────────────────────────────────────── */}
+      <section className="l-stats">
+        <div className="l-stats__noise" />
+        <div className="container l-stats__inner">
+          <Counter end={1200}  suffix="+" label="Usuários ativos" delay={0}    />
+          <Counter end={48000} suffix=""  label="Posts agendados" delay={0.1}  />
+          <Counter end={6}     suffix=""  label="Plataformas"     delay={0.2}  />
+          <Counter end={98}    suffix="%" label="Satisfação"      delay={0.3}  />
+        </div>
+      </section>
+
+      {/* ── How it works ─────────────────────────────── */}
+      <section className="l-steps" id="sobre">
+        <div className="container">
+          <motion.div
+            className="l-section-head"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
+          >
+            <motion.span variants={fadeUp} className="l-badge l-badge--primary">
+              <LuZap size={12} style={{ marginRight: 6 }} />Como funciona
+            </motion.span>
+            <motion.h2 variants={fadeUp}>
+              Em <span className="l-gradient-text">3 passos simples</span><br />você já está no ar
+            </motion.h2>
+          </motion.div>
+
+          <motion.div
+            className="l-steps__perks"
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            {STEPS_PERKS.map(text => (
+              <span key={text} className="l-steps__perk">
+                <LuCheck size={14} />
+                {text}
+              </span>
+            ))}
+          </motion.div>
+
+          <div className="l-steps__grid">
+            {STEPS.map((s, i) => {
+              const Icon = s.icon
+              return (
+                <motion.div
+                  key={s.num}
+                  className="l-step"
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.15, duration: 0.6 }}
+                >
+                  <div className="l-step__num">{s.num}</div>
+                  <div className="l-step__icon"><Icon /></div>
+                  <h3>{s.title}</h3>
+                  <p>{s.desc}</p>
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── FAQ ──────────────────────────────────────── */}
+      <section className="l-faq" id="faq">
+        <div className="l-faq__bg" aria-hidden="true" />
+        <div className="container">
+          <div className="l-faq__layout">
+            <motion.div
+              className="l-faq__head-col"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: '-80px' }}
+              variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
+            >
+              <div className="l-section-head l-section-head--left">
+                <motion.span variants={fadeUp} className="l-badge l-badge--primary">Dúvidas</motion.span>
+                <motion.h2 variants={fadeUp}>
+                  Perguntas<br /><span className="l-gradient-text">frequentes</span>
+                </motion.h2>
+                <motion.p variants={fadeUp}>
+                  Tudo que você precisa saber antes de começar.
+                </motion.p>
+              </div>
+            </motion.div>
+
+            <div className="l-faq__list-col">
+              <div className="l-faq__list">
+                {FAQS.map((f, i) => (
+                  <motion.div
+                    key={f.q}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: i * 0.07, duration: 0.45 }}
+                  >
+                    <FaqItem icon={f.icon} question={f.q} answer={f.a} />
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.div
+                className="l-faq__cta"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.15 }}
+              >
+                <div className="l-faq__cta-icon">
+                  <LuMessageCircle />
+                </div>
+                <div className="l-faq__cta-text">
+                  <h3>Ainda tem dúvidas?</h3>
+                  <p>Nosso time responde em minutos.</p>
+                </div>
+                <Button
+                  variant="primary"
+                  size="md"
+                  iconRight={<LuArrowRight />}
+                  onClick={() => { window.location.href = 'mailto:contato@hubstudio.com' }}
+                >
+                  Falar com a gente
+                </Button>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Marquee plataformas ──────────────────────── */}
+      <div className="l-marquee-strip">
+        <div className="l-marquee-strip__inner">
+          <span className="l-marquee-strip__label">INTEGRA COM AS MAIORES PLATAFORMAS</span>
+          <Marquee items={PLATFORMS} />
+        </div>
+      </div>
+
+      {/* ── Pricing ──────────────────────────────────── */}
+      <section className="l-pricing" id="precos">
+        <div className="container">
+          <motion.div
+            className="l-section-head"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: '-80px' }}
+            variants={{ visible: { transition: { staggerChildren: 0.1 } } }}
+          >
+            <motion.span variants={fadeUp} className="l-badge l-badge--primary">Planos</motion.span>
+            <motion.h2 variants={fadeUp}>
+              Projetado para<br /><span className="l-gradient-text">cada etapa</span>
+            </motion.h2>
+          </motion.div>
+
+          <motion.div
+            className="l-toggle"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <span className={!annual ? 'l-toggle__opt--active' : ''}>Mensal</span>
+            <button
+              className={`l-toggle__btn${annual ? ' l-toggle__btn--on' : ''}`}
+              onClick={() => setAnnual(!annual)}
+              aria-label="Alternar cobrança"
+            >
+              <motion.div
+                className="l-toggle__thumb"
+                animate={{ x: annual ? 24 : 2 }}
+                transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+              />
+            </button>
+            <span className={annual ? 'l-toggle__opt--active' : ''}>
+              Anual <span className="l-toggle__save">-20%</span>
+            </span>
+          </motion.div>
+
+          <motion.div
+            className="l-pricing__trust"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+          >
+            <span><LuShieldCheck /> Primeiro mês grátis</span>
+            <span><LuCreditCard /> Sem cartão de crédito</span>
+            <span><LuRotateCcw /> Cancele quando quiser</span>
+          </motion.div>
+
+          <div className="l-plans">
+            {PLANS.map((plan, i) => (
+              <motion.div
+                key={plan.name}
+                className={`l-plan${plan.highlight ? ' l-plan--highlight' : ''}`}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1, duration: 0.55 }}
+                whileHover={{ y: -6 }}
+              >
+                {plan.highlight && (
+                  <div className="l-plan__popular">
+                    <LuStar /> Mais popular
+                  </div>
+                )}
+                <div className="l-plan__head">
+                  <span className="l-plan__tagline">{plan.tagline}</span>
+                  <h3 className="l-plan__name">{plan.name}</h3>
+                </div>
+                <div className="l-plan__price">
+                  <span className="l-plan__currency">R$</span>
+                  <motion.span
+                    className="l-plan__amount"
+                    key={annual ? 'a' : 'm'}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    {annual ? plan.annual : plan.monthly}
+                  </motion.span>
+                  <span className="l-plan__period">/mês</span>
+                </div>
+                <div className={`l-plan__savings-wrap${annual && plan.monthly > 0 ? ' is-visible' : ''}`}>
+                  <div className="l-plan__savings-inner">
+                    <span className="l-plan__savings">
+                      Economiza R$ {(plan.monthly - plan.annual) * 12}/ano
+                    </span>
+                  </div>
+                </div>
+                <p className="l-plan__desc">{plan.desc}</p>
+                <ul className="l-plan__features">
+                  {plan.features.map(f => (
+                    <li key={f}>
+                      <LuCheck className="l-plan__check" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  variant={plan.highlight ? 'primary' : 'outline'}
+                  fullWidth
+                  iconRight={<LuArrowRight />}
+                  onClick={() => navigate('/cadastro')}
+                >
+                  {plan.cta}
+                </Button>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Final CTA ────────────────────────────────── */}
+      <section className="l-cta">
+        <div className="l-cta__glow l-cta__glow--1" />
+        <div className="l-cta__glow l-cta__glow--2" />
+        <div className="container l-cta__inner">
+          <motion.span
+            className="l-badge l-badge--glass"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <LuZap /> Comece hoje mesmo
+          </motion.span>
+          <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.1, duration: 0.6 }}
+          >
+            Transforme sua presença<br />digital com o <span className="l-gradient-text">HubStudio</span>
+          </motion.h2>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2, duration: 0.6 }}
+          >
+            Junte-se a mais de 1.200 criadores que já usam o HubStudio para crescer.
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3, duration: 0.6 }}
+          >
+            <Button
+              variant="primary"
+              size="lg"
+              iconRight={<LuArrowRight />}
+              onClick={() => navigate('/cadastro')}
+              className="l-cta__btn"
+            >
+              Começar grátis
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  )
+}
