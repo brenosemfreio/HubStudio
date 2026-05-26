@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { useAuth } from '../../../contexts/AuthContext'
 import {
   getStats, getEngagementData, getSocialBreakdown,
-  getContentReach, getAiInsights,
+  getContentReach, getAudience,
 } from '../../../services/analytics'
 import {
   getTopPosts, getRecentPosts, getCalendarMarkers, getAiSuggestions,
@@ -14,8 +14,9 @@ import { exportDashboardReport } from '../../../utils/export'
 
 import DashboardHeader from './components/DashboardHeader'
 import KpiGrid from './components/KpiGrid'
-import AIInsightsCarousel from './components/AIInsightsCarousel'
-import BestTimeHeatmap from './components/BestTimeHeatmap'
+import AudienceCard from './components/AudienceCard'
+import BestTimeCard from './components/BestTimeCard'
+import CalendarModal from '../../../components/CalendarModal/CalendarModal'
 import EngagementChart from './components/EngagementChart'
 import NetworkDonut from './components/NetworkDonut'
 import NetworkComparison from './components/NetworkComparison'
@@ -37,7 +38,7 @@ export default function DashboardHome() {
   const [engagement, setEngagement] = useState([])
   const [socialBreakdown, setSocialBreakdown] = useState([])
   const [contentReach, setContentReach] = useState([])
-  const [aiInsights, setAiInsights] = useState([])
+  const [audience, setAudience] = useState(null)
   const [topPosts, setTopPosts] = useState([])
   const [recentPosts, setRecentPosts] = useState([])
   const [calendarMarkers, setCalendarMarkers] = useState({})
@@ -48,24 +49,25 @@ export default function DashboardHome() {
   const [granularity, setGranularity] = useState('daily')
 
   const [feedback, setFeedback] = useState({})
+  const [showCalendarModal, setShowCalendarModal] = useState(false)
 
   // Dados estáticos (não dependem dos filtros).
   useEffect(() => {
     Promise.all([
       getSocialBreakdown(),
       getContentReach(),
-      getAiInsights(),
+      getAudience(),
       getTopPosts(),
       getRecentPosts(),
       getCalendarMarkers(),
       getAiSuggestions(),
     ]).then(([
-      socialBreakdownRes, contentReachRes, aiInsightsRes,
+      socialBreakdownRes, contentReachRes, audienceRes,
       topPostsRes, recentPostsRes, markersRes, aiSuggestionsRes,
     ]) => {
       setSocialBreakdown(socialBreakdownRes)
       setContentReach(contentReachRes)
-      setAiInsights(aiInsightsRes)
+      setAudience(audienceRes)
       setTopPosts(topPostsRes)
       setRecentPosts(recentPostsRes)
       setCalendarMarkers(markersRes)
@@ -152,14 +154,19 @@ export default function DashboardHome() {
             <NetworkDonut data={socialBreakdown} />
           </div>
 
-          {/* AI Insights + Heatmap lado a lado */}
+          {/* Audience + Best Time lado a lado */}
           <div className="dash-home__row dash-home__row--2">
-            <AIInsightsCarousel insights={aiInsights} />
+            <motion.div
+              className="chart-card"
+              variants={fadeUp} initial="hidden" animate="visible" custom={4}
+            >
+              <AudienceCard data={audience} />
+            </motion.div>
             <motion.div
               className="chart-card"
               variants={fadeUp} initial="hidden" animate="visible" custom={5}
             >
-              <BestTimeHeatmap />
+              <BestTimeCard onSchedule={(slot) => openPostModal({ text: '', schedule: slot })} />
             </motion.div>
           </div>
 
@@ -182,7 +189,10 @@ export default function DashboardHome() {
             variants={fadeUp} initial="hidden" animate="visible" custom={1}
           >
             <h3>Calendário de publicações</h3>
-            <MiniCalendar markers={calendarMarkers} />
+            <MiniCalendar
+              markers={calendarMarkers}
+              onExpand={() => setShowCalendarModal(true)}
+            />
           </motion.div>
 
           <motion.div
@@ -206,6 +216,12 @@ export default function DashboardHome() {
           />
         </div>
       </div>
+
+      <CalendarModal
+        isOpen={showCalendarModal}
+        onClose={() => setShowCalendarModal(false)}
+        markers={calendarMarkers}
+      />
     </div>
   )
 }

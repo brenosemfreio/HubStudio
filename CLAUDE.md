@@ -35,7 +35,6 @@ npm run preview    # preview do build
 | `/entrar` | Login | não |
 | `/cadastro` | Cadastro | não |
 | `/dashboard` | DashboardHome | sim |
-| `/dashboard/redes` | Redes | sim |
 | `/dashboard/configuracoes` | Configuracoes | sim |
 
 ### Contextos globais
@@ -60,6 +59,14 @@ substituir apenas o corpo das funções — os contratos de retorno não mudam.
 - `Sidebar` — colapsável, com dark mode toggle e logout. Props: `isCollapsed`, `onToggle`, `onNewPost`.
 - `OAuthIcons` — exporta `GoogleIcon` e `FacebookIcon` (SVGs inline com cores oficiais).
 - `PasswordField` — exporta `AuthPasswordField` (telas auth), `RecoveryPasswordField` (telas recovery) e `StrengthMeter` (medidor de força reutilizável, prefix `auth` ou `recovery`).
+- `SearchModal` — modal de busca global (Ctrl+K) com resultados categorizados e navegação por teclado. Acessada pelo botão "Pesquisar" da sidebar.
+- `CalendarModal` — modal grande de calendário (botão "expandir" no `MiniCalendar`).
+- `ShortcutsModal` — lista de atalhos de teclado (abre com `?`).
+- `OnboardingTour` — modal de boas-vindas em 5 passos, exibido só na primeira visita (localStorage).
+
+### Hooks
+
+- `src/hooks/useKeyboardShortcuts.js` — registra atalhos globais (`mod+k`, `n`, `?`, etc). Atalhos de tecla única só disparam quando o foco não está num input.
 
 ### Utils
 
@@ -74,9 +81,8 @@ substituir apenas o corpo das funções — os contratos de retorno não mudam.
 
 - `DashboardHeader.jsx` — título de boas-vindas + filtros (período, rede) + ações (Novo post, Exportar).
 - `KpiGrid.jsx` — 4 KPI cards com skeleton fallback.
-- `NotificationsBanner.jsx` — banner rotativo de notificações (success/warning/info), dispensável.
-- `AIInsightsCarousel.jsx` — carrossel rotativo (auto-play + setas + dots) de insights da IA.
-- `BestTimeHeatmap.jsx` — heatmap 7 dias × 4 períodos com melhor horário para postar.
+- `AudienceCard.jsx` — demografia da audiência: faixa etária (barras), gênero (barra dividida) e top localizações.
+- `BestTimeCard.jsx` — destaque do pico de engajamento + lista das 3 alternativas + CTA de agendamento.
 - `EngagementChart.jsx` — line chart com toggle Diário/Semanal/Mensal.
 - `NetworkDonut.jsx` — donut da divisão de engajamento entre redes.
 - `NetworkComparison.jsx` — 4 mini-cards comparando crescimento por rede.

@@ -1,26 +1,29 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import {
-  LuLayoutDashboard, LuShare2, LuSquarePen,
+  LuLayoutDashboard, LuSquarePen,
   LuSettings, LuCircleHelp, LuSun, LuMoon,
-  LuLogOut, LuChevronLeft, LuChevronRight,
+  LuLogOut, LuChevronLeft, LuChevronRight, LuSearch,
 } from 'react-icons/lu'
 import { useAuth } from '../../contexts/AuthContext'
 import { useTheme } from '../../contexts/ThemeContext'
 import { getInitials } from '../../utils/string'
+import logoHub from '../../assets/images/logo-hub.png'
+import logoHubIcon from '../../assets/images/logo-hub-icon.png'
 import './Sidebar.css'
 
 const NAV_ITEMS = [
-  { to: '/dashboard',        icon: LuLayoutDashboard, label: 'Dashboard', end: true },
-  { to: '/dashboard/redes',  icon: LuShare2,          label: 'Suas redes' },
+  { to: '/dashboard', icon: LuLayoutDashboard, label: 'Dashboard', end: true },
 ]
 
 const BOTTOM_ITEMS = [
-  { to: '/dashboard/configuracoes', icon: LuSettings,     label: 'Configurações' },
-  { to: '#suporte',                 icon: LuCircleHelp,   label: 'Suporte' },
+  { to: '/dashboard/configuracoes', icon: LuSettings, label: 'Configurações' },
 ]
 
-export default function Sidebar({ isCollapsed, onToggle, onNewPost }) {
+// Os labels e elementos internos ficam SEMPRE no DOM. A visibilidade é
+// controlada por CSS via .sidebar--collapsed — transições suaves de max-width
+// e opacity, sincronizadas com a animação de largura da sidebar.
+export default function Sidebar({ isCollapsed, onToggle, onNewPost, onOpenSearch }) {
   const { user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
@@ -34,39 +37,35 @@ export default function Sidebar({ isCollapsed, onToggle, onNewPost }) {
     <motion.aside
       className={`sidebar ${isCollapsed ? 'sidebar--collapsed' : ''}`}
       animate={{ width: isCollapsed ? 68 : 240 }}
-      transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+      transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
     >
       {/* Toggle */}
       <button className="sidebar__toggle" onClick={onToggle} aria-label="Colapsar menu">
         {isCollapsed ? <LuChevronRight size={16} /> : <LuChevronLeft size={16} />}
       </button>
 
-      {/* Logo */}
-      <div className="sidebar__logo">
-        <div className="sidebar__logo-icon">
-          <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
-            <path d="M14 3L7 10H11V17H17V10H21L14 3Z" fill="currentColor"/>
-            <path d="M6 13L3 16V14.5H10V18H3V19.5H6L3 22.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-            <path d="M22 13L25 16V14.5H18V18H25V19.5H22L25 22.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
-          </svg>
+      {/* Logo — duas imagens empilhadas, crossfade via CSS */}
+      <Link to="/dashboard" className="sidebar__logo" aria-label="Ir para o Dashboard">
+        <div className="sidebar__logo-stage">
+          <img src={logoHub}     alt="HubStudio" className="sidebar__logo-img sidebar__logo-img--full" />
+          <img src={logoHubIcon} alt=""          className="sidebar__logo-img sidebar__logo-img--icon" aria-hidden="true" />
         </div>
-        <AnimatePresence>
-          {!isCollapsed && (
-            <motion.div
-              className="sidebar__logo-text"
-              initial={{ opacity: 0, width: 0 }}
-              animate={{ opacity: 1, width: 'auto' }}
-              exit={{ opacity: 0, width: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <span className="sidebar__logo-name">
-                <b>hub</b>studio
-              </span>
-              <span className="sidebar__plan-badge">PRO</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+      </Link>
+
+      {/* Search */}
+      <button
+        type="button"
+        className="sidebar__search"
+        onClick={onOpenSearch}
+        aria-label="Abrir busca"
+        data-tooltip="Pesquisar (Ctrl+K)"
+      >
+        <LuSearch size={16} className="sidebar__search-icon" />
+        <span className="sidebar__search-label">
+          Pesquisar
+          <kbd>Ctrl K</kbd>
+        </span>
+      </button>
 
       {/* Main nav */}
       <nav className="sidebar__nav">
@@ -75,50 +74,28 @@ export default function Sidebar({ isCollapsed, onToggle, onNewPost }) {
             key={to}
             to={to}
             end={end}
+            data-tooltip={label}
             className={({ isActive }) =>
               `sidebar__item ${isActive ? 'sidebar__item--active' : ''}`
             }
           >
             <Icon size={20} className="sidebar__item-icon" />
-            <AnimatePresence>
-              {!isCollapsed && (
-                <motion.span
-                  className="sidebar__item-label"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {label}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <span className="sidebar__item-label">{label}</span>
           </NavLink>
         ))}
 
-        {/* Novo post */}
+        {/* Posts */}
         <button
+          type="button"
           className="sidebar__item sidebar__item--post"
           onClick={onNewPost}
+          data-tooltip="Posts"
         >
           <LuSquarePen size={20} className="sidebar__item-icon" />
-          <AnimatePresence>
-            {!isCollapsed && (
-              <motion.span
-                className="sidebar__item-label"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-              >
-                Novo post
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <span className="sidebar__item-label">Posts</span>
         </button>
       </nav>
 
-      {/* Divider */}
       <div className="sidebar__divider" />
 
       {/* Bottom nav */}
@@ -127,79 +104,64 @@ export default function Sidebar({ isCollapsed, onToggle, onNewPost }) {
           <NavLink
             key={to}
             to={to}
+            data-tooltip={label}
             className={({ isActive }) =>
               `sidebar__item ${isActive ? 'sidebar__item--active' : ''}`
             }
           >
             <Icon size={20} className="sidebar__item-icon" />
-            <AnimatePresence>
-              {!isCollapsed && (
-                <motion.span
-                  className="sidebar__item-label"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {label}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            <span className="sidebar__item-label">{label}</span>
           </NavLink>
         ))}
 
+        {/* Suporte */}
+        <button
+          type="button"
+          className="sidebar__item"
+          onClick={() => { window.location.href = 'mailto:suporte@hubstudio.com' }}
+          data-tooltip="Suporte"
+        >
+          <LuCircleHelp size={20} className="sidebar__item-icon" />
+          <span className="sidebar__item-label">Suporte</span>
+        </button>
+
         {/* Theme toggle */}
         <div className={`sidebar__theme ${isCollapsed ? 'sidebar__theme--collapsed' : ''}`}>
-          {isCollapsed ? (
+          <div className={`sidebar__theme-toggle ${isCollapsed ? 'sidebar__theme-toggle--vertical' : ''}`}>
             <button
-              className="sidebar__item sidebar__item--theme-icon"
-              onClick={toggleTheme}
-              title={theme === 'light' ? 'Modo escuro' : 'Modo claro'}
+              className={`sidebar__theme-btn ${theme === 'light' ? 'sidebar__theme-btn--active' : ''}`}
+              onClick={() => theme !== 'light' && toggleTheme()}
+              aria-label="Modo claro"
+              data-tooltip="Modo claro"
             >
-              {theme === 'light' ? <LuMoon size={20} /> : <LuSun size={20} />}
+              <LuSun size={14} className="sidebar__theme-icon" />
+              <span className="sidebar__theme-label">Claro</span>
             </button>
-          ) : (
-            <div className="sidebar__theme-toggle">
-              <button
-                className={`sidebar__theme-btn ${theme === 'light' ? 'sidebar__theme-btn--active' : ''}`}
-                onClick={() => theme !== 'light' && toggleTheme()}
-              >
-                <LuSun size={14} /> Claro
-              </button>
-              <button
-                className={`sidebar__theme-btn ${theme === 'dark' ? 'sidebar__theme-btn--active' : ''}`}
-                onClick={() => theme !== 'dark' && toggleTheme()}
-              >
-                <LuMoon size={14} /> Escuro
-              </button>
-            </div>
-          )}
+            <button
+              className={`sidebar__theme-btn ${theme === 'dark' ? 'sidebar__theme-btn--active' : ''}`}
+              onClick={() => theme !== 'dark' && toggleTheme()}
+              aria-label="Modo escuro"
+              data-tooltip="Modo escuro"
+            >
+              <LuMoon size={14} className="sidebar__theme-icon" />
+              <span className="sidebar__theme-label">Escuro</span>
+            </button>
+          </div>
         </div>
       </nav>
 
       {/* User */}
       <div className="sidebar__user">
-        <div className="sidebar__avatar">
-          {getInitials(user?.name)}
+        <div className="sidebar__avatar">{getInitials(user?.name)}</div>
+        <div className="sidebar__user-info">
+          <span className="sidebar__user-name">{user?.name}</span>
+          <span className="sidebar__user-email">{user?.email}</span>
         </div>
-        <AnimatePresence>
-          {!isCollapsed && (
-            <motion.div
-              className="sidebar__user-info"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              <span className="sidebar__user-name">{user?.name}</span>
-              <span className="sidebar__user-email">{user?.email}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
         <button
           className="sidebar__logout"
           onClick={handleLogout}
           title="Sair"
+          aria-label="Sair"
         >
           <LuLogOut size={17} />
         </button>
