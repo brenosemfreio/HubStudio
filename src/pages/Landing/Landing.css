@@ -1262,6 +1262,9 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
   align-items: start;
+  /* min-height calculado pro estado anual (cards com PIX + savings).
+     Mantém a section com tamanho estável; cards crescem dentro deste espaço. */
+  min-height: 660px;
 }
 
 .l-plan {
@@ -1282,13 +1285,7 @@
 
 .l-plan--highlight {
   border: 2px solid #4F35E8;
-  background:
-    radial-gradient(ellipse at top, rgba(79, 53, 232, 0.08), transparent 65%),
-    linear-gradient(180deg, rgba(79, 53, 232, 0.04) 0%, #fff 50%);
-  box-shadow:
-    0 0 0 1px rgba(79, 53, 232, 0.12),
-    0 24px 60px rgba(79, 53, 232, 0.22),
-    0 8px 24px rgba(79, 53, 232, 0.08);
+  background: #fff;
   z-index: 2;
 }
 
@@ -1307,7 +1304,6 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  box-shadow: 0 8px 24px rgba(79, 53, 232, 0.45);
   letter-spacing: -0.005em;
 }
 
@@ -1394,15 +1390,51 @@
   flex-shrink: 0;
 }
 
+/* Valor à vista no PIX (plano anual) — anima altura suavemente igual ao savings */
+.l-plan__pix-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-top: -18px;       /* anula o gap do flex quando colapsado */
+  transition: grid-template-rows 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              margin-top 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.l-plan__pix-wrap.is-visible {
+  grid-template-rows: 1fr;
+  margin-top: -10px;       /* aproxima do preço quando visível */
+}
+.l-plan__pix-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.l-plan__pix {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  margin-left: 18px;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.l-plan__pix-wrap.is-visible .l-plan__pix {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 280ms ease 60ms,
+              transform 320ms cubic-bezier(0.16, 1, 0.3, 1) 60ms;
+}
+
 /* Economia anual — wrap com grid trick para animação suave */
 .l-plan__savings-wrap {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: -18px;       /* anula o gap do flex quando colapsado */
+  transition: grid-template-rows 320ms cubic-bezier(0.16, 1, 0.3, 1),
+              margin-top 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .l-plan__savings-wrap.is-visible {
   grid-template-rows: 1fr;
+  margin-top: 0;
 }
 
 .l-plan__savings-inner {

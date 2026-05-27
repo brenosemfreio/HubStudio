@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  LuArrowRight, LuCheck, LuStar, LuChevronRight,
+  LuArrowRight, LuArrowUpRight, LuCheck, LuStar, LuChevronRight,
   LuZap, LuMessageCircle, LuRotateCcw, LuShieldCheck, LuCreditCard,
 } from 'react-icons/lu'
 
@@ -10,7 +10,6 @@ import Navbar from '../../components/Navbar/Navbar'
 import Footer from '../../components/Footer/Footer'
 import Button from '../../components/Button/Button'
 
-import Marquee from './components/Marquee'
 import Counter from './components/Counter'
 import FaqItem from './components/FaqItem'
 import HeroMockup from './components/HeroMockup'
@@ -19,7 +18,7 @@ import {
   FeatureHashtagsPreview, FeaturePlatformsPreview,
 } from './components/FeaturePreviews'
 
-import { PLATFORMS, FEATURES, STEPS, PLANS, FAQS, fadeUp } from './data'
+import { FEATURES, STEPS, PLANS, FAQS, fadeUp } from './data'
 import './Landing.css'
 
 const PREVIEWS = {
@@ -32,6 +31,12 @@ const PREVIEWS = {
 const HERO_AVATARS = ['#7C5FE8', '#E84FA5', '#4F35E8', '#B44FE8']
 
 const STEPS_PERKS = ['Grátis para começar', 'Sem cartão de crédito', 'Cancele quando quiser']
+
+// Formata o preço no padrão brasileiro: inteiros sem decimal ("0"), decimais com ","
+const formatPrice = (n) => {
+  if (n === 0) return '0'
+  return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
 
 export default function Landing() {
   const navigate = useNavigate()
@@ -275,14 +280,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Marquee plataformas ──────────────────────── */}
-      <div className="l-marquee-strip">
-        <div className="l-marquee-strip__inner">
-          <span className="l-marquee-strip__label">INTEGRA COM AS MAIORES PLATAFORMAS</span>
-          <Marquee items={PLATFORMS} />
-        </div>
-      </div>
-
       {/* ── Pricing ──────────────────────────────────── */}
       <section className="l-pricing" id="precos">
         <div className="container">
@@ -357,21 +354,38 @@ export default function Landing() {
                 </div>
                 <div className="l-plan__price">
                   <span className="l-plan__currency">R$</span>
-                  <motion.span
-                    className="l-plan__amount"
-                    key={annual ? 'a' : 'm'}
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    {annual ? plan.annual : plan.monthly}
-                  </motion.span>
+                  {plan.monthly === 0 ? (
+                    // Plano gratuito — sem animação, evita "tremor" ao trocar mensal/anual
+                    <span className="l-plan__amount">0</span>
+                  ) : (
+                    <motion.span
+                      className="l-plan__amount"
+                      key={annual ? 'a' : 'm'}
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      {formatPrice(annual ? plan.annual : plan.monthly)}
+                    </motion.span>
+                  )}
                   <span className="l-plan__period">/mês</span>
                 </div>
+
+                {/* PIX — anima a altura via grid trick (igual ao savings) */}
+                {plan.monthly > 0 && (
+                  <div className={`l-plan__pix-wrap${annual ? ' is-visible' : ''}`}>
+                    <div className="l-plan__pix-inner">
+                      <span className="l-plan__pix">
+                        R$ {formatPrice(plan.annual * 12)} à vista no PIX
+                      </span>
+                    </div>
+                  </div>
+                )}
+
                 <div className={`l-plan__savings-wrap${annual && plan.monthly > 0 ? ' is-visible' : ''}`}>
                   <div className="l-plan__savings-inner">
                     <span className="l-plan__savings">
-                      Economiza R$ {(plan.monthly - plan.annual) * 12}/ano
+                      Economize R$ {formatPrice((plan.monthly - plan.annual) * 12)} por ano
                     </span>
                   </div>
                 </div>
@@ -387,7 +401,7 @@ export default function Landing() {
                 <Button
                   variant={plan.highlight ? 'primary' : 'outline'}
                   fullWidth
-                  iconRight={<LuArrowRight />}
+                  iconRight={plan.highlight ? <LuArrowUpRight /> : <LuArrowRight />}
                   onClick={() => navigate('/cadastro')}
                 >
                   {plan.cta}

@@ -2,20 +2,6 @@ import {
   LuCalendarClock, LuChartBar, LuShare2, LuBrain, LuTrendingUp,
   LuRotateCcw, LuUser, LuGift, LuMessageCircle,
 } from 'react-icons/lu'
-import {
-  FaInstagram, FaTiktok, FaYoutube, FaFacebook, FaLinkedin, FaPinterest,
-} from 'react-icons/fa'
-import { FaXTwitter } from 'react-icons/fa6'
-
-export const PLATFORMS = [
-  { icon: FaPinterest, name: 'Pinterest',  color: '#E60023' },
-  { icon: FaXTwitter,  name: 'X',          color: '#000'    },
-  { icon: FaInstagram, name: 'Instagram',  color: '#E1306C' },
-  { icon: FaTiktok,    name: 'TikTok',     color: '#010101' },
-  { icon: FaYoutube,   name: 'YouTube',    color: '#FF0000' },
-  { icon: FaFacebook,  name: 'Facebook',   color: '#1877F2' },
-  { icon: FaLinkedin,  name: 'LinkedIn',   color: '#0A66C2' },
-]
 
 export const FEATURES = [
   {
@@ -72,20 +58,20 @@ export const PLANS = [
   {
     name: 'Pro',
     tagline: 'CRIADOR PRO',
-    monthly: 79,
-    annual: 63,
+    monthly: 39.90,
+    annual: 31.90,
     desc: 'Para criadores prontos para dominar o algoritmo.',
-    cta: 'Começar grátis',
+    cta: 'Assinar o Pro',
     features: ['Até 10 perfis sociais', 'Posts ilimitados', 'Analytics avançado', 'Agendamento com IA', 'Calendário editorial', 'Sugestões de hashtags', 'Suporte prioritário'],
     highlight: true,
   },
   {
     name: 'Elite',
     tagline: 'AGÊNCIAS & TIMES',
-    monthly: 199,
-    annual: 159,
+    monthly: 99.90,
+    annual: 79.90,
     desc: 'Acesso ilimitado para agências e times.',
-    cta: 'Começar grátis',
+    cta: 'Assinar o Elite',
     features: ['Perfis ilimitados', 'Posts ilimitados', 'Analytics premium', 'IA completa', 'Calendário avançado', 'Multi-usuário', 'Gerente dedicado', 'Suporte 24/7'],
     highlight: false,
   },

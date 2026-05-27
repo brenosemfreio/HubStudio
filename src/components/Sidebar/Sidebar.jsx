@@ -1,7 +1,7 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  LuLayoutDashboard, LuSquarePen,
+  LuLayoutDashboard, LuSquarePen, LuUsers,
   LuSettings, LuCircleHelp, LuSun, LuMoon,
   LuLogOut, LuChevronLeft, LuChevronRight, LuSearch,
 } from 'react-icons/lu'
@@ -94,6 +94,18 @@ export default function Sidebar({ isCollapsed, onToggle, onNewPost, onOpenSearch
           <LuSquarePen size={20} className="sidebar__item-icon" />
           <span className="sidebar__item-label">Posts</span>
         </button>
+
+        {/* Equipes — em desenvolvimento */}
+        <NavLink
+          to="/dashboard/equipes"
+          data-tooltip="Equipes"
+          className={({ isActive }) =>
+            `sidebar__item ${isActive ? 'sidebar__item--active' : ''}`
+          }
+        >
+          <LuUsers size={20} className="sidebar__item-icon" />
+          <span className="sidebar__item-label">Equipes</span>
+        </NavLink>
       </nav>
 
       <div className="sidebar__divider" />
@@ -150,13 +162,24 @@ export default function Sidebar({ isCollapsed, onToggle, onNewPost, onOpenSearch
         </div>
       </nav>
 
-      {/* User */}
+      {/* User — avatar é link pra futura página de perfil */}
       <div className="sidebar__user">
-        <div className="sidebar__avatar">{getInitials(user?.name)}</div>
-        <div className="sidebar__user-info">
+        <Link
+          to="/dashboard/perfil"
+          className="sidebar__avatar-link"
+          aria-label="Ver perfil"
+          data-tooltip="Perfil"
+        >
+          <div className="sidebar__avatar">{getInitials(user?.name)}</div>
+        </Link>
+        <Link
+          to="/dashboard/perfil"
+          className="sidebar__user-info"
+          aria-label="Ver perfil"
+        >
           <span className="sidebar__user-name">{user?.name}</span>
           <span className="sidebar__user-email">{user?.email}</span>
-        </div>
+        </Link>
         <button
           className="sidebar__logout"
           onClick={handleLogout}
